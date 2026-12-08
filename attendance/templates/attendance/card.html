@@ -1,0 +1,11 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}{{ emp.name }}{% endblock %}
+{% block content %}
+<div class="bar"><h1>{{ emp.name }} — {{ mname }} <span class="num">{{ y }}</span></h1>{% if not locked %}<span class="chip chip-warn">{% icon 'clock' 16 %}أرقام مبدئية</span>{% else %}<span class="chip chip-ok">{% icon 'lock' 16 %}نهائي</span>{% endif %}</div>
+<div class="cards"><div class="card stat"><span class="muted">غياب</span><b class="num">{{ tot.absent }}</b></div><div class="card stat"><span class="muted">مرات تأخير</span><b class="num">{{ tot.late_n }}</b><span class="muted">{{ tot.late_min|mins }}</span></div>
+ <div class="card stat"><span class="muted">أوفرتايم معتمد</span><b>{{ tot.ot|hm }}</b></div><div class="card stat"><span class="muted">ساعات عادية</span><b>{{ tot.regular|hm }}</b></div></div>
+{% if results %}<div class="scroll"><table class="cards-sm"><thead><tr><th scope="col">اليوم</th><th scope="col">الشيفت</th><th scope="col">دخول</th><th scope="col">خروج</th><th scope="col" class="n">ساعات</th><th scope="col">ملحوظة</th></tr></thead><tbody>
+{% for r in results %}<tr><td data-label="اليوم" class="num">{{ r.shift.work_date|date:"d/m" }}</td><td data-label="الشيفت">{{ r.shift|short_range }}</td><td data-label="دخول">{{ r.in_at|t12 }}</td><td data-label="خروج">{{ r.out_at|t12 }}</td><td data-label="ساعات" class="n">{{ r.payable_regular_min|hm }}</td>
+ <td data-label="ملحوظة">{% if r.late_min %}<span class="chip chip-warn">{% icon 'clock' 16 %}تأخير {{ r.late_min|mins }}</span> {% endif %}{% if r.ot_approved_min %}<span class="chip chip-ok">{% icon 'check' 16 %}أوفرتايم {{ r.ot_approved_min|mins }}</span> {% elif r.ot_calc_min %}<span class="chip chip-info">{% icon 'clock' 16 %}أوفرتايم بانتظار الاعتماد</span> {% endif %}{% if r.status == 'absent' %}<span class="chip chip-danger">{% icon 'x' 16 %}غياب</span>{% endif %}{% if r.corrected %}<span class="chip chip-muted">{% icon 'doc' 16 %}تصحيح يدوي</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card empty">{% icon 'calendar' 32 %}<p><strong>مفيش أيام في الشهر ده.</strong></p></div>{% endif %}
+{% endblock %}

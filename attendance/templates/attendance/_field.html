@@ -1,0 +1,6 @@
+{% load att %}<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {{ field|aria }}
+  {% if field.help_text %}<span class="help" id="{{ field.auto_id }}-help">{{ field.help_text }}</span>{% endif %}
+  {% if field.errors %}<div class="err" id="{{ field.auto_id }}-err" role="alert">{% icon 'alert' 18 %}<span>{{ field.errors|join:"، " }}</span></div>{% endif %}
+</div>

@@ -1,0 +1,13 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}الإعدادات{% endblock %}
+{% block content %}
+<h1>سياسة الحساب</h1>
+<p class="muted">كل تغيير بيتحفظ كإصدار جديد من تاريخ سريانه. الشهور المقفولة مش بتتغير.</p>
+<form method="post" class="form card" novalidate>{% csrf_token %}{% include "attendance/_formerrors.html" %}
+  {% for field in form %}{% include "attendance/_field.html" %}{% endfor %}
+  <button class="btn btn-primary" type="submit">حفظ كإصدار جديد</button></form>
+<h2>الإصدارات السابقة</h2>
+{% if versions %}<div class="scroll"><table><thead><tr><th scope="col">تسري من</th><th scope="col">سماح التأخير</th><th scope="col">سماح الخروج</th><th scope="col">بداية الأوفرتايم</th><th scope="col">التقريب</th></tr></thead><tbody>
+{% for v in versions %}<tr><td class="num">{{ v.effective_from|date:"Y-m-d" }}</td><td>{{ v.late_grace_min|mins }}</td><td>{{ v.early_grace_min|mins }}</td><td>{{ v.ot_threshold_min|mins }}</td><td>{{ v.ot_round_min|mins }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card empty"><p>بتشتغل بالقيم الافتراضية (سماح 10 دقايق، أوفرتايم بعد 30 دقيقة، تقريب 15).</p></div>{% endif %}
+{% endblock %}

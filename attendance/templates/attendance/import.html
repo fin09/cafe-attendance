@@ -1,0 +1,27 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}استيراد بصمات{% endblock %}
+{% block content %}
+<h1>استيراد ملف بصمات</h1>
+{% if error %}<div class="alert alert-danger" role="alert">{% icon 'alert' %}<div>{{ error }}</div></div>{% endif %}
+{% if pv and not pv.ok %}
+<div class="alert alert-danger" role="alert">{% icon 'alert' %}<div><strong>الملف اترفض ومفيش حاجة اتحفظت.</strong>
+  <ul>{% for line, msg in pv.errors %}<li>{% if line %}سطر <span class="num">{{ line }}</span>: {% endif %}{{ msg }}</li>{% endfor %}</ul></div></div>
+{% endif %}
+{% if pv and pv.ok %}
+<div class="card"><h2 style="margin-top:0">معاينة قبل الحفظ</h2>
+  <div class="cards"><div class="card stat"><span class="muted">قراءات جديدة</span><b class="num">{{ pv.new }}</b></div>
+    <div class="card stat"><span class="muted">مكررة (هتتجاهل)</span><b class="num">{{ pv.duplicates }}</b></div>
+    <div class="card stat"><span class="muted">أرقام غير مربوطة</span><b class="num">{{ pv.unlinked|length }}</b></div></div>
+  {% if pv.ambiguous %}<div class="alert alert-warn">{% icon 'alert' %}<div><span class="num">{{ pv.ambiguous }}</span> قراءة في ساعة تتكرر بسبب تغيير التوقيت الصيفي. اتحسبت على النسخة الأولى من الساعة.</div></div>{% endif %}
+  {% if pv.locked_month %}<div class="alert alert-info">{% icon 'lock' %}<div><span class="num">{{ pv.locked_month }}</span> قراءة في شهر مقفول. هتتحفظ لكن مش هتدخل الحساب.</div></div>{% endif %}
+  {% if unlinked_sorted %}<p>أرقام غير مربوطة: {% for u, n in unlinked_sorted %}<span class="num">{{ u }}</span> (<span class="num">{{ n }}</span>){% if not forloop.last %}، {% endif %}{% endfor %}</p>{% endif %}
+  <form method="post" action="{% url 'import_confirm' %}" class="form">{% csrf_token %}<input type="hidden" name="token" value="{{ token }}">
+    <div class="field"><label for="through">الملف مكتمل لحد</label><input id="through" name="through" type="datetime-local" value="{{ through }}"><span class="help">الأيام بعد الوقت ده بتفضل «بيانات ناقصة» ومش بتتحسب غياب.</span></div>
+    <div class="actions"><button class="btn btn-primary" type="submit">حفظ القراءات</button><a class="btn" href="{% url 'import' %}">إلغاء</a></div></form></div>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="form card">{% csrf_token %}
+  <div class="field"><label for="file">ملف CSV من برنامج الجهاز</label><input id="file" name="file" type="file" accept=".csv,.txt" required>
+    <span class="help">عمودين على الأقل: رقم البصمة، والوقت (مثال 2026-12-08 09:24 أو 08/12/2026 09:24). التاريخ يوم/شهر/سنة. الحد الأقصى 5 ميجا.</span></div>
+  <button class="btn btn-primary" type="submit">معاينة</button></form>
+{% endif %}
+{% endblock %}

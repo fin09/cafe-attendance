@@ -1,0 +1,14 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}البصمات{% endblock %}
+{% block content %}
+<div class="bar"><h1>القراءات الخام</h1><a class="btn btn-primary" href="{% url 'import' %}">{% icon 'upload' 18 %}استيراد ملف بصمات</a></div>
+<div class="actions" style="margin:0 0 var(--s4);align-items:center">
+  <a class="btn" href="?d={{ prev|date:'Y-m-d' }}{% if only %}&f=unlinked{% endif %}">اليوم السابق</a><strong class="num">{{ day|date:"Y-m-d" }}</strong><a class="btn" href="?d={{ next|date:'Y-m-d' }}{% if only %}&f=unlinked{% endif %}">اليوم التالي</a>
+  {% if only %}<a class="btn" href="?d={{ day|date:'Y-m-d' }}">الكل</a>{% else %}<a class="btn" href="?d={{ day|date:'Y-m-d' }}&f=unlinked">غير المربوط ({{ total_unlinked }})</a>{% endif %}
+</div>
+<p class="muted">للقراءة فقط: مفيش تعديل ولا حذف لبصمة وصلت من الجهاز.</p>
+{% if rows %}<div class="scroll"><table class="cards-sm"><thead><tr><th scope="col">الوقت</th><th scope="col">رقم البصمة</th><th scope="col">الموظف</th><th scope="col">المصدر</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="الوقت">{{ r.p.occurred_at|t12 }}<span class="muted num"> {{ r.p.original }}</span></td><td data-label="رقم البصمة" class="num">{{ r.p.user_id }}</td>
+ <td data-label="الموظف">{% if r.name %}{{ r.name }}{% else %}<span class="chip chip-warn">{% icon 'alert' 16 %}غير مربوط</span> <a href="{% url 'employees' %}">ربط</a>{% endif %}</td><td data-label="المصدر">{{ r.p.source }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card empty">{% icon 'doc' 32 %}<p><strong>مفيش بصمات في اليوم ده.</strong></p><a class="btn" href="{% url 'import' %}">استورد ملف</a></div>{% endif %}
+{% endblock %}

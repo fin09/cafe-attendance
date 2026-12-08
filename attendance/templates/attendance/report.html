@@ -1,0 +1,17 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}التقارير{% endblock %}
+{% block content %}
+<div class="bar"><h1>كشف {{ mname }} <span class="num">{{ y }}</span></h1>
+  <div class="actions" style="margin:0"><a class="btn" href="?m={{ prev }}">الشهر السابق</a><a class="btn" href="?m={{ next }}">الشهر التالي</a></div></div>
+{% if lock %}<div class="alert alert-ok">{% icon 'lock' %}<div>الشهر مقفول (إصدار <span class="num">{{ lock.version }}</span>). الأرقام نهائية.</div></div>
+{% else %}<div class="alert alert-warn">{% icon 'alert' %}<div>الشهر مفتوح — الأرقام <strong>مبدئية</strong>.{% if open_n %} فيه <span class="num">{{ open_n }}</span> بند لم يُحسم. <a href="{% url 'review' %}">افتح المراجعة</a>.{% endif %}</div></div>{% endif %}
+<div class="actions" style="margin:0 0 var(--s4)">
+  <a class="btn btn-primary" href="{% url 'export_xlsx' %}?m={{ ym }}">تصدير Excel للحسابات</a><a class="btn" href="{% url 'export_csv' %}?m={{ ym }}">تصدير CSV</a>
+  {% if user.is_superuser %}{% if lock %}<form method="post" action="{% url 'reopen' %}?m={{ ym }}" class="actions" style="margin:0">{% csrf_token %}<label for="rr" class="sr-only">سبب فتح الشهر</label><input id="rr" name="reason" placeholder="سبب فتح الشهر" minlength="3" required style="width:220px"><button class="btn" type="submit">فتح الشهر</button></form>
+  {% else %}<a class="btn" href="{% url 'lock' %}?m={{ ym }}">{% icon 'lock' 18 %}قفل الشهر</a>{% endif %}{% endif %}</div>
+{% if rows %}
+<div class="scroll"><table class="cards-sm"><thead><tr><th scope="col">الموظف</th><th scope="col" class="n">أيام حضور</th><th scope="col" class="n">ساعات عادية</th><th scope="col" class="n">أوفرتايم معتمد</th><th scope="col" class="n">إجمالي</th><th scope="col" class="n">تأخير</th><th scope="col" class="n">غياب</th><th scope="col" class="n">ناقص</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="الموظف">{{ r.s.name }}</td><td data-label="أيام حضور" class="n num">{{ r.s.days }}</td><td data-label="ساعات عادية" class="n">{{ r.s.regular|hm }}</td><td data-label="أوفرتايم معتمد" class="n">{{ r.s.ot|hm }}</td><td data-label="إجمالي" class="n"><strong>{{ r.total|hm }}</strong></td>
+ <td data-label="تأخير" class="n">{{ r.s.late_min|mins }} (<span class="num">{{ r.s.late_n }}</span>)</td><td data-label="غياب" class="n num">{{ r.s.absent }}</td><td data-label="ناقص" class="n num">{{ r.s.incomplete }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card empty">{% icon 'chart' 32 %}<p><strong>مفيش بيانات للشهر ده.</strong></p><p>انشر الجدول واستورد البصمات علشان يظهر الكشف.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}الموظفون{% endblock %}
+{% block content %}
+<div class="bar"><h1>الموظفون <span class="muted num">({{ rows|length }})</span></h1><a class="btn btn-primary" href="{% url 'employee_add' %}">{% icon 'plus' 18 %}موظف جديد</a></div>
+{% if no_id %}<div class="alert alert-warn">{% icon 'alert' %}<div>{{ no_id }} موظف من غير رقم بصمة. بصماتهم مش هتدخل الحساب لحد ما يتربطوا.</div></div>{% endif %}
+{% if unlinked %}
+<h2>أرقام على الجهاز بدون صاحب</h2>
+<div class="card"><p class="muted">اضغط «ربط» على الرقم واختار الموظف. البصمات بتتحسب بأثر رجعي بعد الربط.</p>
+{% for u in unlinked %}
+<form method="post" action="{% url 'link_device' %}" class="actions" style="align-items:end;margin-bottom:var(--s3)">{% csrf_token %}
+  <input type="hidden" name="user_id" value="{{ u.user_id }}">
+  <div style="min-width:80px"><strong class="num">رقم {{ u.user_id }}</strong><br><span class="muted"><span class="num">{{ u.n }}</span> بصمة — آخر واحدة {{ u.last|t12 }}</span></div>
+  <div style="flex:1;min-width:200px"><label for="emp-{{ u.user_id }}">الموظف</label><select id="emp-{{ u.user_id }}" name="employee" required><option value="">اختار موظف</option>{% for r in rows %}{% if not r.links %}<option value="{{ r.emp.pk }}">{{ r.emp.name }}</option>{% endif %}{% endfor %}</select></div>
+  <button class="btn btn-primary" type="submit">ربط</button></form>{% endfor %}</div>
+{% endif %}
+<h2>القائمة</h2>
+{% if rows %}
+<div class="scroll"><table class="cards-sm"><thead><tr><th scope="col">الاسم</th><th scope="col">الوظيفة</th><th scope="col">رقم البصمة</th><th scope="col">الحالة</th></tr></thead><tbody>
+{% for r in rows %}<tr>
+  <td data-label="الاسم"><a href="{% url 'card' r.emp.pk %}">{{ r.emp.name }}</a></td><td data-label="الوظيفة">{{ r.emp.role|default:"—" }}</td>
+  <td data-label="رقم البصمة">{% for l in r.links %}<span class="num">{{ l.user_id }}</span>{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</td>
+  <td data-label="الحالة">{% if r.links %}<span class="chip chip-ok">{% icon 'check' 16 %}مربوط</span>{% else %}<span class="chip chip-warn">{% icon 'alert' 16 %}غير مربوط</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% if rows and not unlinked %}
+<h2>ربط رقم جديد</h2>
+<form method="post" action="{% url 'link_device' %}" class="form card" novalidate>{% csrf_token %}
+  {% for field in link_form %}{% include "attendance/_field.html" %}{% endfor %}<button class="btn btn-primary" type="submit">ربط</button></form>{% endif %}
+{% else %}<div class="card empty">{% icon 'users' 32 %}<p><strong>ما فيش موظفين لسه.</strong></p><a class="btn btn-primary" href="{% url 'employee_add' %}">ضيف أول موظف</a></div>{% endif %}
+{% endblock %}

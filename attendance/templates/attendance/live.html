@@ -1,0 +1,26 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}الفرع الآن{% endblock %}
+{% block content %}
+<div class="bar"><h1>الفرع الآن</h1>
+  <span class="muted">{% if device and device.last_sync_at %}آخر استيراد: {{ device.last_sync_at|timesince }}{% else %}لسه ما اتعملش استيراد{% endif %}</span></div>
+{% if stale %}<div class="alert alert-warn" role="alert">{% icon 'alert' %}<div>مفيش بيانات جديدة من الجهاز من أكتر من 30 دقيقة. الأرقام اللي تحت ممكن تكون قديمة. <a href="{% url 'import' %}">استورد آخر ملف</a>.</div></div>{% endif %}
+<div class="cards">
+  <div class="card stat"><span class="muted">موجودين دلوقتي</span><b class="num">{{ counts.present }}</b></div>
+  <div class="card stat"><span class="muted">متأخر اليوم</span><b class="num">{{ counts.late }}</b></div>
+  <div class="card stat"><span class="muted">لسه ما وصلوش</span><b class="num">{{ counts.missing }}</b></div>
+  <a class="card stat action" href="{% url 'review' %}"><span>استثناءات للمراجعة</span><b class="num">{{ open_count|default:0 }}</b><span>افتح المراجعة</span></a>
+</div>
+<p class="sr-only" role="status" aria-live="polite">{{ announce }}</p>
+{% if rows %}
+<div class="scroll"><table class="cards-sm">
+  <thead><tr><th scope="col">الموظف</th><th scope="col">الشيفت</th><th scope="col">بصم دخول</th><th scope="col">خروج</th><th scope="col">الحالة</th></tr></thead>
+  <tbody>{% for r in rows %}
+  <tr><td data-label="الموظف"><a href="{% url 'card' r.shift.employee.pk %}">{{ r.shift.employee.name }}</a>{% if r.shift.employee.role %}<span class="muted"> — {{ r.shift.employee.role }}</span>{% endif %}</td>
+    <td data-label="الشيفت">{{ r.shift|short_range }}</td>
+    <td data-label="بصم دخول">{{ r.result.in_at|t12 }}{% if r.result.late_min %} <span class="muted">(تأخير {{ r.result.late_min|mins }})</span>{% endif %}</td>
+    <td data-label="خروج">{{ r.result.out_at|t12 }}</td>
+    <td data-label="الحالة">{% status_chip r.key %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+<div class="card empty">{% icon 'calendar' 32 %}<p><strong>مفيش شيفتات منشورة النهارده.</strong></p><p>انشر جدول الأسبوع علشان تظهر هنا حالة الفرع.</p><a class="btn btn-primary" href="{% url 'schedule' %}">افتح الجدول</a></div>
+{% endif %}
+{% endblock %}

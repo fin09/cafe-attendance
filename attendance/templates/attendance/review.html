@@ -1,0 +1,37 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}مراجعة الحضور{% endblock %}
+{% block content %}
+<div class="bar"><h1>مراجعة الحضور</h1><span class="muted"><span class="num">{{ items|length }}</span> بند يحتاج قرارك</span></div>
+{% if not items %}<div class="card empty">{% icon 'check' 32 %}<p><strong>مفيش بنود مفتوحة.</strong></p><p>البنود السليمة مش بتظهر هنا. الشاشة للاستثناءات فقط.</p></div>{% endif %}
+{% for i in items %}{% with r=i.r %}
+<article class="card item" aria-labelledby="it-{{ r.shift_id }}">
+  <header><h3 id="it-{{ r.shift_id }}">{{ r.shift.employee.name }} <span class="muted">— <span class="num">{{ r.shift.work_date|date:"d/m" }}</span> {{ r.shift|short_range }}</span></h3>
+    {% if i.kind == 'ot' %}<span class="chip chip-info">{% icon 'clock' 16 %}أوفرتايم بانتظار الاعتماد</span>
+    {% elif i.kind == 'incomplete' %}<span class="chip chip-warn">{% icon 'alert' 16 %}بصمة ناقصة</span>
+    {% elif i.kind == 'absent' %}<span class="chip chip-danger">{% icon 'x' 16 %}غياب عن شيفت منشور</span>
+    {% elif i.kind == 'pending_data' %}<span class="chip chip-info">{% icon 'refresh' 16 %}بيانات الجهاز ناقصة</span>
+    {% else %}<span class="chip chip-warn">{% icon 'alert' 16 %}بصمات في الوسط مش مفهومة</span>{% endif %}</header>
+  {% if i.kind == 'ot' %}
+    <p>دخول {{ r.in_at|t12 }} وخروج {{ r.out_at|t12 }} — بقى بعد الشيفت وحسبنا <strong>{{ r.ot_calc_min|mins }}</strong> أوفرتايم.</p>
+    <form method="post" action="{% url 'decide' r.shift_id %}" class="actions">{% csrf_token %}
+      <button class="btn btn-primary" name="action" value="ot_approve" type="submit">اعتماد {{ r.ot_calc_min|mins }}</button>
+      <button class="btn" name="action" value="ot_reject" type="submit">رفض</button></form>
+  {% elif i.kind == 'incomplete' %}
+    {% if r.in_at and not r.out_at %}<p>دخول {{ r.in_at|t12 }} من غير خروج.</p>{% else %}<p>خروج {{ r.out_at|t12 }} من غير دخول.</p>{% endif %}
+    <form method="post" action="{% url 'decide' r.shift_id %}">{% csrf_token %}
+      {% for field in i.mp %}{% include "attendance/_field.html" %}{% endfor %}
+      <div class="actions"><button class="btn btn-primary" name="action" value="{% if r.in_at and not r.out_at %}manual_out{% else %}manual_in{% endif %}" type="submit">{% if r.in_at and not r.out_at %}إضافة خروج يدوي{% else %}إضافة دخول يدوي{% endif %}</button></div></form>
+  {% elif i.kind == 'absent' %}
+    <p>مفيش أي بصمة في نافذة الشيفت.</p>
+    <form method="post" action="{% url 'decide' r.shift_id %}">{% csrf_token %}
+      {% for field in i.lv %}{% include "attendance/_field.html" %}{% endfor %}
+      <div class="actions"><button class="btn btn-danger" name="action" value="confirm_absent" type="submit" formnovalidate>تأكيد غياب</button>
+        <button class="btn btn-primary" name="action" value="excuse" type="submit">تسجيل إجازة</button></div></form>
+  {% elif i.kind == 'pending_data' %}
+    <p>الجهاز لسه ما بعتش بيانات بعد نهاية الشيفت. ما اتحسبش غياب. <a href="{% url 'import' %}">استورد آخر ملف</a>.</p>
+  {% else %}
+    <p>فيه بصمات بين الدخول والخروج مش بتكوّن بريك كامل. اتحسب البريك بالقيمة الافتراضية.</p>
+    <form method="post" action="{% url 'decide' r.shift_id %}" class="actions">{% csrf_token %}<button class="btn btn-primary" name="action" value="confirm" type="submit">تأكيد زي ما هو</button></form>
+  {% endif %}
+</article>{% endwith %}{% endfor %}
+{% endblock %}

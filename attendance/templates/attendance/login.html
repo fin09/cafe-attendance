@@ -1,0 +1,14 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}دخول{% endblock %}
+{% block content %}
+<div class="login">
+  <h1>أهلاً بيك</h1>
+  <p class="muted">جدول الأسبوع، حالة الفرع الآن، وحسابات آخر الشهر — من مكان واحد.</p>
+  <form method="post" class="card" novalidate>{% csrf_token %}
+    {% if form.errors %}<div class="alert alert-danger" role="alert">{% icon 'alert' %}<div>بيانات الدخول غير صحيحة.</div></div>{% endif %}
+    <div class="field"><label for="id_username">اسم المستخدم</label><input id="id_username" name="username" autocomplete="username" autofocus required></div>
+    <div class="field"><label for="id_password">كلمة المرور</label><input id="id_password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit" style="width:100%">دخول</button>
+  </form>
+</div>
+{% endblock %}

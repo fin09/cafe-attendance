@@ -1,0 +1,10 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="form card" novalidate>{% csrf_token %}
+  {% include "attendance/_formerrors.html" %}
+  {% for field in form %}{% include "attendance/_field.html" %}{% endfor %}
+  <div class="actions"><button class="btn btn-primary" type="submit">{{ cta }}</button><a class="btn" href="{% url back %}">إلغاء</a></div>
+</form>
+{% endblock %}

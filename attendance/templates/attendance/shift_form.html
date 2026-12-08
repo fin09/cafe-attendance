@@ -1,0 +1,15 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}{% if shift %}تعديل شيفت{% else %}إضافة شيفت{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if shift %}تعديل / نقل شيفت{% else %}إضافة شيفت{% endif %}</h1>
+<form method="post" class="form card" novalidate>{% csrf_token %}
+  {% include "attendance/_formerrors.html" %}
+  {% for field in form %}{% if field.name == 'copy' and not shift %}{% else %}{% include "attendance/_field.html" %}{% endif %}{% endfor %}
+  <p class="help">للنقل: غيّر الموظف أو اليوم واحفظ. لإبقاء الأصلي مكانه علّم «نسخ».</p>
+  <div class="actions"><button class="btn btn-primary" type="submit">حفظ الشيفت</button><a class="btn" href="{% url 'schedule' %}">إلغاء</a></div>
+</form>
+{% if shift %}<form method="post" action="{% url 'shift_delete' shift.pk %}" class="form danger-zone">{% csrf_token %}
+  <h2>حذف الشيفت</h2>
+  {% if shift.status == 'published' %}<div class="field"><label for="del-reason">سبب الحذف (إلزامي للشيفت المنشور)</label><input id="del-reason" name="reason" minlength="3" required></div>{% endif %}
+  <button class="btn btn-danger" type="submit">حذف</button></form>{% endif %}
+{% endblock %}

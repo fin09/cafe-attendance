@@ -1,0 +1,41 @@
+{% load static att %}<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}شيفتات الكافيه{% endblock %} — شيفتات الكافيه</title>
+<link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+{% include "attendance/_icons.html" %}
+<a class="skip" href="#main">تخطي للمحتوى</a>
+<div class="shell">
+{% if user.is_authenticated %}
+<nav class="nav" aria-label="القائمة الرئيسية">
+  <div class="brand">شيفتات الكافيه</div>
+  <a href="{% url 'live' %}" {% if nav == 'live' %}aria-current="page"{% endif %}>{% icon 'home' %}<span>الفرع الآن</span></a>
+  <a href="{% url 'schedule' %}" {% if nav == 'schedule' %}aria-current="page"{% endif %}>{% icon 'calendar' %}<span>الجدول</span></a>
+  <a href="{% url 'review' %}" {% if nav == 'review' %}aria-current="page"{% endif %}>{% icon 'review' %}<span>المراجعة</span>{% if open_count %}<span class="badge" aria-label="{{ open_count }} بند مفتوح">{{ open_count }}</span>{% endif %}</a>
+  <a href="{% url 'employees' %}" {% if nav == 'employees' %}aria-current="page"{% endif %} class="more-only">{% icon 'users' %}<span>الموظفون</span></a>
+  <a href="{% url 'punches' %}" {% if nav == 'punches' %}aria-current="page"{% endif %} class="more-only">{% icon 'upload' %}<span>البصمات</span></a>
+  <a href="{% url 'report' %}" {% if nav == 'report' %}aria-current="page"{% endif %}>{% icon 'chart' %}<span>التقارير</span></a>
+  {% if user.is_superuser %}<a href="{% url 'settings' %}" {% if nav == 'settings' %}aria-current="page"{% endif %} class="more-only">{% icon 'settings' %}<span>الإعدادات</span></a>{% endif %}
+  <div class="sp"></div>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% icon 'out' %}<span>خروج</span></button></form>
+</nav>
+{% endif %}
+<main id="main" tabindex="-1">
+{% if messages %}{% for m in messages %}
+<div class="alert alert-{% if m.level_tag == 'error' %}danger{% elif m.level_tag == 'success' %}ok{% elif m.level_tag == 'warning' %}warn{% else %}info{% endif %}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">
+  {% icon 'check' %}<div>{{ m }}</div>
+  {% if m.extra_tags and 'undo:' in m.extra_tags %}<form method="post" action="{% url 'undo' m.extra_tags|cut:'undo:' %}">{% csrf_token %}<button class="btn" type="submit">تراجع</button></form>{% endif %}
+</div>{% endfor %}{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if user.is_authenticated %}<nav class="mobile-more" aria-label="روابط إضافية"><a href="{% url 'employees' %}">الموظفون</a><a href="{% url 'punches' %}">البصمات</a><a href="{% url 'import' %}">استيراد</a>{% if user.is_superuser %}<a href="{% url 'settings' %}">الإعدادات</a>{% endif %}</nav>{% endif %}
+</div>
+<script>
+document.addEventListener('submit',function(e){var b=e.target.querySelector('button[type=submit]:not([data-keep])');if(b&&!e.defaultPrevented){setTimeout(function(){b.setAttribute('aria-busy','true');b.disabled=true;},0);}});
+window.addEventListener('pageshow',function(){document.querySelectorAll('button[aria-busy]').forEach(function(b){b.disabled=false;b.removeAttribute('aria-busy');});});
+</script>
+</body></html>

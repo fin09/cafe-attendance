@@ -1,0 +1,11 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}قفل الشهر{% endblock %}
+{% block content %}
+<h1>قفل شهر {{ mname }} {{ y }}</h1>
+<div class="card form">
+  {% if open_n %}<div class="alert alert-danger" role="alert">{% icon 'alert' %}<div>فيه <span class="num">{{ open_n }}</span> بند مفتوح لازم يتحسم قبل القفل. <a href="{% url 'review' %}">افتح المراجعة</a>.</div></div>{% endif %}
+  <p>القفل بيجمّد الأرقام ويحفظ نسخة من الكشف بالظبط. بعد القفل:</p>
+  <ul><li>التصحيحات والقراءات الجديدة على الشهر ده مش بتتحسب.</li><li>فتح الشهر مسموح للحسابات فقط وبسبب مكتوب، وأي تصدير بعده بيبقى إصدار جديد.</li></ul>
+  <form method="post">{% csrf_token %}<div class="actions"><button class="btn btn-danger" type="submit" {% if open_n %}disabled{% endif %}>تأكيد القفل</button><a class="btn" href="{% url 'report' %}?m={{ ym }}">إلغاء</a></div></form>
+</div>
+{% endblock %}

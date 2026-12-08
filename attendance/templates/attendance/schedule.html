@@ -1,0 +1,31 @@
+{% extends "attendance/base.html" %}{% load att %}
+{% block title %}جدول الأسبوع{% endblock %}
+{% block content %}
+<div class="bar"><h1>جدول الأسبوع</h1>
+  <div class="actions" style="margin:0">
+    <a class="btn" href="?w={{ prev|date:'Y-m-d' }}" aria-label="الأسبوع السابق">الأسبوع السابق</a>
+    <span class="num">{{ start|date:"Y-m-d" }}</span>
+    <a class="btn" href="?w={{ next|date:'Y-m-d' }}">الأسبوع التالي</a>
+  </div></div>
+{% if locked %}<div class="alert alert-info">{% icon 'lock' %}<div>الشهر مقفول. الجدول للقراءة فقط.</div></div>{% endif %}
+{% if not locked %}<div class="actions" style="margin:0 0 var(--s4)">
+  <a class="btn btn-primary" href="{% url 'shift_add' %}?date={{ start|date:'Y-m-d' }}">{% icon 'plus' 18 %}إضافة شيفت</a>
+  <form method="post" action="{% url 'copy_week' %}">{% csrf_token %}<input type="hidden" name="w" value="{{ start|date:'Y-m-d' }}"><button class="btn" type="submit">نسخ الأسبوع الماضي</button></form>
+  <form method="post" action="{% url 'publish_week' %}">{% csrf_token %}<input type="hidden" name="w" value="{{ start|date:'Y-m-d' }}"><button class="btn btn-primary" type="submit" {% if not drafts %}disabled{% endif %}>نشر الجدول{% if drafts %} ({{ drafts }} مسودة){% endif %}</button></form>
+</div>{% endif %}
+{% if grid %}
+<div class="scroll"><table class="grid">
+  <caption class="sr-only">توزيع الشيفتات: الموظفون في الصفوف والأيام في الأعمدة</caption>
+  <thead><tr><th scope="col">الموظف</th>{% for d in days %}<th scope="col">{{ d.name }}<br><span class="num muted">{{ d.d|date:"d/m" }}</span></th>{% endfor %}</tr></thead>
+  <tbody>{% for row in grid %}<tr>
+    <th scope="row">{{ row.emp.name }}<br><span class="muted num">{{ row.hours }} س</span>{% if row.over %} <span class="chip chip-warn">{% icon 'alert' 16 %}فوق المتفق عليه</span>{% endif %}</th>
+    {% for c in row.cells %}<td><div class="cell">
+      {% for s in c.shifts %}<a class="shift {{ s.status }}" href="{% url 'shift_edit' s.pk %}" aria-label="{{ row.emp.name }} {{ c.day|date:'d/m' }} {% if s.status == 'draft' %}مسودة{% else %}منشور{% endif %}: تعديل أو نقل">{{ s|short_range }}{% if s.status == 'draft' %}<span class="muted" style="margin-inline-start:6px">مسودة</span>{% endif %}</a>{% endfor %}
+      {% if not locked %}<a class="add" href="{% url 'shift_add' %}?employee={{ row.emp.pk }}&date={{ c.day|date:'Y-m-d' }}" aria-label="إضافة شيفت لـ {{ row.emp.name }} يوم {{ c.day|date:'d/m' }}">{% icon 'plus' 18 %}</a>{% endif %}
+    </div></td>{% endfor %}</tr>{% endfor %}</tbody>
+  <tfoot><tr class="cover"><th scope="row">التغطية</th>{% for d in days %}<td>{% if d.cover == 0 %}<span class="chip chip-danger">{% icon 'alert' 16 %}فاضي</span>{% else %}<span class="num">{{ d.cover }}</span> شيفت{% endif %}</td>{% endfor %}</tr></tfoot>
+</table></div>
+{% else %}
+<div class="card empty">{% icon 'users' 32 %}<p><strong>لسه ما فيش موظفين.</strong></p><a class="btn btn-primary" href="{% url 'employee_add' %}">ضيف موظف</a></div>
+{% endif %}
+{% endblock %}
